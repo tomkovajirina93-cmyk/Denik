@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pořád my dva – Náš společný deník</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-overlay: rgba(248, 244, 236, 0.25);
+            --card-bg: rgba(246, 240, 230, 0.88);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --text-dark: #2c2825;
+            --text-muted: #5c544d;
+            --accent-dark: #2b2723;
+            --accent-pill: #dcd5c9;
+            --shadow-soft: 0 12px 32px rgba(34, 28, 22, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: 
+                linear-gradient(to bottom, rgba(245, 232, 215, 0.45) 0%, rgba(245, 232, 215, 0.1) 45%, rgba(44, 40, 37, 0.25) 100%),
+                url('watermarked_img_18041252349146344745.jpg') center/cover no-repeat fixed;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 48px 24px 32px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #3a322b;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 700;
+            color: #2b231d;
+            line-height: 1.05;
+            text-shadow: 0 2px 16px rgba(255, 248, 235, 0.6);
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(248, 243, 235, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 6px;
+            border-radius: 999px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            margin-bottom: 42px;
+            border: 1px solid var(--card-border);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 8px 20px;
+            border-radius: 999px;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        nav a:hover {
+            background: rgba(43, 39, 35, 0.08);
+        }
+
+        nav a.active {
+            background: var(--accent-dark);
+            color: #fff;
+        }
+
+        /* Main Grid */
+        .dashboard-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .left-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+        }
+
+        /* Polaroid Photo Card */
+        .photo-card {
+            background: #f8f5ef;
+            padding: 16px 16px 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-soft);
+            max-width: 460px;
+        }
+
+        .photo-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #d8cfc2;
+            margin-bottom: 14px;
+        }
+
+        .photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-caption {
+            text-align: center;
+        }
+
+        .photo-caption strong {
+            display: block;
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            margin-bottom: 2px;
+        }
+
+        .photo-caption span {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            color: var(--text-muted);
+            font-size: 0.98rem;
+        }
+
+        /* Stats Card */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 6px 8px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        /* Latest Entry Card */
+        .entry-card {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .entry-content {
+            flex: 1;
+        }
+
+        .entry-content h2 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .entry-content p {
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: var(--accent-pill);
+            color: var(--text-dark);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        .entry-thumbs {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .entry-thumbs div {
+            width: 78px;
+            height: 78px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #cbbba8;
+        }
+
+        .entry-thumbs img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Right Column - Calendar Card */
+        .right-column {
+            display: flex;
+            justify-content: flex-end;
+            align-self: end;
+            width: 100%;
+        }
+
+        .calendar-card {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .calendar-card h2 {
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+            color: var(--text-dark);
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .calendar-header button {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .calendar-header button:hover {
+            background: rgba(0,0,0,0.06);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px 4px;
+            text-align: center;
+            font-size: 0.82rem;
+        }
+
+        .calendar-grid .day-name {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            margin-bottom: 4px;
+        }
+
+        .calendar-grid .day {
+            padding: 5px 0;
+            border-radius: 6px;
+            color: var(--text-dark);
+        }
+
+        .calendar-grid .day.highlight {
+            background: var(--accent-dark);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(246, 240, 230, 0.9);
+            backdrop-filter: blur(8px);
+            text-align: center;
+            padding: 14px 24px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 860px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .photo-card {
+                max-width: 100%;
+            }
+            .right-column {
+                justify-content: flex-start;
+            }
+            .calendar-card {
+                max-width: 100%;
+            }
+            .entry-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="subtitle">Náš společný deník</div>
+            <h1>Pořád my dva</h1>
+        </header>
+
+        <nav aria-label="Hlavní navigace">
+            <a href="#denik" class="active">Deník</a>
+            <a href="#trasy">Trasy</a>
+            <a href="#fotky">Fotky</a>
+            <a href="#statistiky">Statistiky</a>
+            <a href="#planovac">Plánovač</a>
+            <a href="#o-nas">O nás</a>
+        </nav>
+
+        <main class="dashboard-grid">
+            <div class="left-column">
+                <!-- Hlavní fotografie -->
+                <article class="photo-card">
+                    <div class="photo-wrapper">
+                        <!-- Nahraďte 'nase-fotka.jpg' vlastní cestou k fotografii -->
+                        <img src="watermarked_img_18041252349146344745.jpg" alt="Naše společná fotografie u motorky">
+                    </div>
+                    <div class="photo-caption">
+                        <strong>Naše společná fotografie</strong>
+                        <span>Pořád spolu, pořád na cestě...</span>
+                    </div>
+                </article>
+
+                <!-- Statistiky -->
+                <section class="card stats-grid" aria-label="Statistiky z cest">
+                    <div class="stat-item">
+                        <div class="stat-label">Dny na cestě</div>
+                        <div class="stat-value">324</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Ujeté kilometry</div>
+                        <div class="stat-value">14 850 km</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Navštívené země</div>
+                        <div class="stat-value">12</div>
+                    </div>
+                </section>
+
+                <!-- Nejnovější zápis -->
+                <article class="card entry-card">
+                    <div class="entry-content">
+                        <h2>Nejnovější zápis z cest: Podvečer v průsmyku</h2>
+                        <p>
+                            Zastavili jsme těsně před západem slunce na vyhlídce nad údolím. 
+                            Vítr se utišil, silnice se kroutila pod námi a my jsme si vychutnali 
+                            klidný podvečer na konci další nádherné etapy.
+                        </p>
+                        <span class="tag">Cestovní deník</span>
+                    </div>
+                    <div class="entry-thumbs">
+                        <div><img src="watermarked_img_18041252349146344745.jpg" alt="Motorka v zatáčce"></div>
+                        <div><img src="watermarked_img_18041252349146344745.jpg" alt="Výhled na hory"></div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Pravý sloupec: Kalendář -->
+            <aside class="right-column">
+                <section class="card calendar-card">
+                    <h2>Naše další dobrodružství</h2>
+                    <div class="calendar-header">
+                        <button type="button" aria-label="Předchozí měsíc">&lt;</button>
+                        <span>Červen 2025</span>
+                        <button type="button" aria-label="Další měsíc">&gt;</button>
+                    </div>
+                    <div class="calendar-grid">
+                        <div class="day-name">Po</div>
+                        <div class="day-name">Út</div>
+                        <div class="day-name">St</div>
+                        <div class="day-name">Čt</div>
+                        <div class="day-name">Pá</div>
+                        <div class="day-name">So</div>
+                        <div class="day-name">Ne</div>
+
+                        <div class="day"></div>
+                        <div class="day"></div>
+                        <div class="day"></div>
+                        <div class="day"></div>
+                        <div class="day"></div>
+                        <div class="day"></div>
+                        <div class="day">1</div>
+
+                        <div class="day">2</div>
+                        <div class="day">3</div>
+                        <div class="day">4</div>
+                        <div class="day">5</div>
+                        <div class="day">6</div>
+                        <div class="day">7</div>
+                        <div class="day">8</div>
+
+                        <div class="day">9</div>
+                        <div class="day">10</div>
+                        <div class="day">11</div>
+                        <div class="day">12</div>
+                        <div class="day">13</div>
+                        <div class="day highlight">14</div>
+                        <div class="day highlight">15</div>
+
+                        <div class="day">16</div>
+                        <div class="day">17</div>
+                        <div class="day">18</div>
+                        <div class="day">19</div>
+                        <div class="day">20</div>
+                        <div class="day">21</div>
+                        <div class="day">22</div>
+
+                        <div class="day">23</div>
+                        <div class="day">24</div>
+                        <div class="day">25</div>
+                        <div class="day">26</div>
+                        <div class="day">27</div>
+                        <div class="day">28</div>
+                        <div class="day">29</div>
+
+                        <div class="day">30</div>
+                    </div>
+                </section>
+            </aside>
+        </main>
+    </div>
+
+    <footer>
+        Pořád my dva – Náš společný cestovní deník
+    </footer>
+</body>
+</html>
